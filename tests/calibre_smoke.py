@@ -140,8 +140,16 @@ with plugin:
         assert '#count' in ticked.custom_skipped
         action._write_results(api, '#saved', [ticked], True, True, True)
         assert api.field_for('#words', good.book_id) == 93149
+        # "Overwrite all mapped columns" overrides the ticks and leaves them as they are.
+        api.set_field('#words', {good.book_id: 7})
+        plugin_prefs[STORE_NAME] = dict(prefs, customOverwrite={}, customOverwriteAll=True)
+        all_on = action._process_book(api, good.book_id, '#saved', get_prefs(), True, True, True, prefs['columnMapping'], columns)
+        assert all_on.custom_column_values.get('#words') == 93149 and not all_on.custom_skipped
+        action._write_results(api, '#saved', [all_on], True, True, True)
+        assert api.field_for('#words', good.book_id) == 93149
+        assert get_prefs()['customOverwrite'] == {}
         plugin_prefs[STORE_NAME] = prefs
-        print('PASS custom-column overwrite: filled column kept unless ticked')
+        print('PASS custom-column overwrite: filled column kept unless ticked; Overwrite all overrides the ticks')
         expected = {'ao3-series-collection.epub': {'numWords': 11822, 'collectionStoryCount': 2}, 'ao3-information-thin-space.epub': {'numWords': 111536}, 'anthology-multiple-authors.epub': {'numWords': 93149, 'collectionChapterCount': 66}, 'ao3-split-coauthors.epub': {'author': ['TestWriter02', 'TestWriter03'], 'numWords': 17674}, 'ao3-anonymous-singular-tags.epub': {'author': ['Anonymous'], 'authorHTML': 'Anonymous'}}
         for path, r in zip(paths, results):
             for key, value in expected.get(path.name, {}).items():
@@ -170,6 +178,18 @@ with plugin:
         mapping_dialog.overwrite_controls['numWords'].setChecked(False)
         mapping_dialog.overwrite_controls['fandoms'].setChecked(True)
         assert mapping_dialog.overwrite_fields() == {'fandoms': True}
+        # "Overwrite all" greys the ticks out without changing them.
+        all_dialog = ColumnMappingDialog(config, columns, config.column_mapping, '#saved',
+                                         config.anthology_fields, {'numWords': True}, overwrite_all=True)
+        assert not any(c.isEnabled() for c in all_dialog.overwrite_controls.values())
+        assert all_dialog.overwrite_fields() == {'numWords': True}
+        if os.environ.get('EXTRACT_METADATA_SCREENSHOTS'):
+            all_dialog.show()
+            app.processEvents()
+            assert all_dialog.grab().save(str(Path(os.environ['EXTRACT_METADATA_SCREENSHOTS']) / 'column-mapping-overwrite-all.png'))
+            all_dialog.hide()
+        all_dialog.close()
+        assert not config.custom_overwrite_all.isChecked()
         from qt.core import QPoint, QScrollArea
 
         def headings_aligned():
@@ -207,8 +227,10 @@ with plugin:
             mapping_dialog.hide()
         mapping_dialog.close()
         config.custom_overwrite = {'fandoms': True}
+        config.custom_overwrite_all.setChecked(True)
         config.save_settings()
         assert get_prefs()['customOverwrite'] == {'fandoms': True}
+        assert get_prefs()['customOverwriteAll'] is True
         plugin_prefs[STORE_NAME] = prefs
         print('PASS: column-mapping Overwrite ticks load, change and save; sticky headings stay aligned at 560-1000 px and when scrolled either way.')
         # Settings are shared by every library: OK in a library without some

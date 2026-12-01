@@ -101,7 +101,7 @@ If you have your own columns in Calibre, such as one for word count or fandom, t
 2. In the plugin’s settings, tick **Update custom columns**.
 3. Click **Configure column mapping…**.
 4. Next to each detail you want, such as **Word Count**, pick your column.
-5. Tick **Overwrite** only for columns you want replaced every time. Unticked columns are only filled when empty.
+5. Tick **Overwrite** only for columns you want replaced every time. Unticked columns are only filled when empty. To replace every column for some books, tick **Overwrite all mapped columns** in the settings instead; your ticks stay as they are for next time.
 
    ![The column mapping window, with Fandom(s) set to the Fandom column and Word Count set to the Words column]({{ '/assets/img/column-mapping.png' | relative_url }})
 

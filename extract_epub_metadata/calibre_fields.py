@@ -641,16 +641,19 @@ def custom_column_is_populated(column, value):
     return bool(value)
 
 
-def plan_custom_columns(db, book_id, computed, mapping, column_metadata, overwrite_fields):
+def plan_custom_columns(db, book_id, computed, mapping, column_metadata, overwrite_fields,
+                        overwrite_all=False):
     """Split computed custom values for the preview.
 
     Returns (to write, skipped because already filled, fill-only column keys).
     overwrite_fields: {metadata_key: True} for mapping rows ticked "Overwrite";
     other columns are only filled when empty, and stay fill-only at write time.
+    overwrite_all: the settings' "Overwrite all mapped columns"; overrides the
+    individual ticks without changing them.
     """
     pending, skipped, fill_only = {}, {}, set()
     for column_key, value in computed.items():
-        if (overwrite_fields or {}).get(mapping.get(column_key)):
+        if overwrite_all or (overwrite_fields or {}).get(mapping.get(column_key)):
             pending[column_key] = value
         elif custom_column_is_populated(column_metadata.get(column_key),
                                         db.field_for(column_key, book_id)):

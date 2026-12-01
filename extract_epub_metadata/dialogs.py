@@ -286,7 +286,7 @@ class ColumnMappingDialog(QDialog):
     compatible column in this library aren't shown."""
 
     def __init__(self, gui, custom_columns, current_mapping, reserved_column=None,
-                 anthology_fields=None, overwrite_fields=None):
+                 anthology_fields=None, overwrite_fields=None, overwrite_all=False):
         QDialog.__init__(self, gui)
         self.setWindowTitle('Extract Fanfic Metadata -- Custom Column Mapping')
         self.resize(800, 460)
@@ -315,7 +315,10 @@ class ColumnMappingDialog(QDialog):
             'Tick "Overwrite" to replace a value already in that column; '
             'unticked columns are only filled when empty.\n'
             'Tick "Anthologies too" to fill that column for anthologies as well, '
-            'with the value for the whole anthology.')
+            'with the value for the whole anthology.'
+            + ('\n"Overwrite all mapped columns" is on in settings, so every column '
+               'is overwritten; the ticks below apply again when you turn it off.'
+               if overwrite_all else ''))
         intro.setWordWrap(True)
         layout.addWidget(intro)
         header_slot = layout.count()
@@ -398,6 +401,8 @@ class ColumnMappingDialog(QDialog):
             overwrite = QCheckBox(form_widget)
             overwrite.setChecked(bool(overwrite_fields.get(metadata_key)))
             overwrite.setToolTip(OVERWRITE_TIP)
+            # Greyed out, not changed, while "Overwrite all" is on.
+            overwrite.setEnabled(not overwrite_all)
             form.addWidget(overwrite, row, 2, center)
             self.overwrite_controls[metadata_key] = overwrite
             self.rows.append((metadata_key, combo))

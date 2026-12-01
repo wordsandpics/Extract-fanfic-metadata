@@ -38,6 +38,8 @@ KEY_ANTHOLOGY_FIELDS = 'anthologyFields'
 # {story field key: True} for column-mapping rows ticked "Overwrite"; other
 # mapped columns are only filled when empty.
 KEY_CUSTOM_OVERWRITE = 'customOverwrite'
+# Overwrite every mapped column, whatever its own tick; the ticks are kept.
+KEY_CUSTOM_OVERWRITE_ALL = 'customOverwriteAll'
 # Standard metadata: set Published to the earliest story's date for anthologies.
 KEY_ANTHOLOGY_PUBDATE = 'anthologyPubdate'
 
@@ -65,6 +67,7 @@ DEFAULT_STORE_VALUES = {
     KEY_COLUMN_MAPPING: {},
     KEY_ANTHOLOGY_FIELDS: {},
     KEY_CUSTOM_OVERWRITE: {},
+    KEY_CUSTOM_OVERWRITE_ALL: False,
 
     KEY_ADD_IDENTIFIER: True,
     KEY_PREVIEW: True,
@@ -316,10 +319,18 @@ class ConfigWidget(QWidget):
         self.mode3_summary = QLabel(self)
         self._update_mode3_summary()
 
+        self.custom_overwrite_all = QCheckBox('Overwrite all mapped columns', self)
+        self.custom_overwrite_all.setToolTip(
+            "If checked, every mapped column is overwritten, whatever its own "
+            "Overwrite tick says. Your individual ticks are kept and apply "
+            "again when you uncheck this.")
+        self.custom_overwrite_all.setChecked(prefs[KEY_CUSTOM_OVERWRITE_ALL])
+
         inner = QVBoxLayout()
         inner.addWidget(subtext)
         inner.addWidget(configure_button)
         inner.addWidget(self.mode3_summary)
+        inner.addWidget(self.custom_overwrite_all)
         group.setLayout(inner)
         return group
 
@@ -327,7 +338,8 @@ class ConfigWidget(QWidget):
         dialog = ColumnMappingDialog(self, custom_columns, self.column_mapping,
                                      reserved_column=self.dest_column.currentData(),
                                      anthology_fields=self.anthology_fields,
-                                     overwrite_fields=self.custom_overwrite)
+                                     overwrite_fields=self.custom_overwrite,
+                                     overwrite_all=self.custom_overwrite_all.isChecked())
         if dialog.exec() == ColumnMappingDialog.DialogCode.Accepted:
             self.column_mapping = dialog.mapping()
             self.anthology_fields = dialog.anthology_fields()
@@ -353,6 +365,7 @@ class ConfigWidget(QWidget):
         prefs[KEY_COLUMN_MAPPING] = self.column_mapping
         prefs[KEY_ANTHOLOGY_FIELDS] = self.anthology_fields
         prefs[KEY_CUSTOM_OVERWRITE] = self.custom_overwrite
+        prefs[KEY_CUSTOM_OVERWRITE_ALL] = self.custom_overwrite_all.isChecked()
         prefs[KEY_ANTHOLOGY_PUBDATE] = self.anthology_pubdate.isChecked()
         prefs[KEY_ADD_IDENTIFIER] = self.add_identifier.isChecked()
         prefs[KEY_PREVIEW] = self.preview.isChecked()

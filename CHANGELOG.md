@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **Overwrite all mapped columns:** a new setting under Update custom columns replaces
+  values in every mapped column, whatever its own Overwrite tick says. The individual
+  ticks are kept (greyed out in the column mapping window) and apply again when it's
+  turned off. Off by default.
 - fanfiction.net stories: bracketed pairings such as `[A, B]` no longer leave stray
   brackets in tags. The names become characters and the pair is kept as a ship (`A/B`).
   Slash-joined genres such as `Hurt/Comfort/Romance` are split into separate genres,

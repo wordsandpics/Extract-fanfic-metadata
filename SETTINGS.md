@@ -11,7 +11,7 @@ left blank, never guessed.
 
 You can turn on any combination of the three write options below. Saved Metadata and
 standard metadata each have their own overwrite setting; custom columns have an
-**Overwrite** tick per column.
+**Overwrite** tick per column, plus **Overwrite all mapped columns**.
 
 ### Update standard Calibre metadata
 
@@ -51,6 +51,9 @@ count column. Useful whether or not you use FanFicFare.
   other columns only fill blanks. A Yes/No column set to "No" and a number set to 0
   count as filled; a rating of no stars counts as empty. The preview lists the
   columns that will be kept.
+- **Overwrite all mapped columns:** replaces values in every mapped column, whatever
+  its own Overwrite tick says. Your ticks stay as they are (greyed out in the column
+  mapping window) and apply again when you turn this off. Off by default.
 - **Anthologies too:** some story fields can also fill their column for
   anthologies, with the value for the whole anthology. Tick the ones you want; they are
   off by default. See [Anthologies](#anthologies).

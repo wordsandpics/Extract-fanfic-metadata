@@ -78,6 +78,13 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(pending, self.computed)
         self.assertEqual(skipped, {})
 
+    def test_overwrite_all_overrides_ticks(self):
+        pending, skipped, fill_only = plan_custom_columns(
+            self.db, 1, self.computed, MAPPING, COLUMNS, {'status': True}, overwrite_all=True)
+        self.assertEqual(pending, self.computed)
+        self.assertEqual(skipped, {})
+        self.assertEqual(fill_only, set())
+
     def test_anthology_status_ticked_keeps_other_columns(self):
         anthology = {'collectionType': 'epubmerge anthology', 'numWords': 500,
                      'collectionSeriesStatus': 'Completed', 'collectionFandoms': ['A', 'B']}
