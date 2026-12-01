@@ -14,7 +14,7 @@ from extract_epub_metadata.calibre_fields import STATUS_COMPLETE_KEY, compatible
 from extract_epub_metadata.extractors._urls import canonical_ao3_url, unwrap_wayback_url
 from extract_epub_metadata.extractors.ao3_frontmatter import parse_series, series_fields
 from extract_epub_metadata.extractors.fallback_link_scan import _is_recognized_url
-from extract_epub_metadata.mapping import extract_fields
+from extract_epub_metadata.mapping import _derive_fields, extract_fields
 from extract_epub_metadata.serialize import serialize_saved_metadata
 EPUB_FIXTURE = TESTS_DIR / 'fixtures' / 'ao3-native-complete.epub'
 GOLDEN_HTML_FIXTURE = TESTS_DIR / 'fixtures' / 'ao3-native-saved-metadata.html'
@@ -228,6 +228,39 @@ class FfnetRatingTest(unittest.TestCase):
                 fields = {'storyUrl': url, 'rating': rating}
                 _derive_fields(fields)
                 self.assertEqual(fields['rating'], expected)
+
+
+class FfnetPairingsAndGenresTest(unittest.TestCase):
+    """fanfiction.net brackets pairings and joins genres with '/'."""
+    EPUB_FIXTURE = TESTS_DIR / 'fixtures' / 'fichub-ffnet-pairing.epub'
+
+    def test_brackets_become_characters_and_a_ship(self):
+        fields, _sources = extract_fields(str(self.EPUB_FIXTURE))
+        self.assertEqual(fields.get('characters'),
+                         ['TestCharacter40', 'TestCharacter41', 'TestCharacter42'])
+        self.assertEqual(fields.get('ships'), ['TestCharacter40/TestCharacter41'])
+
+    def test_slash_joined_genres_are_split_like_fanficfare(self):
+        fields, _sources = extract_fields(str(self.EPUB_FIXTURE))
+        self.assertEqual(fields.get('genre'), ['Hurt-Comfort', 'Romance'])
+        tags = compute_standard_fields(fields)['tags']
+        self.assertFalse(any('[' in t or ']' in t for t in tags))
+
+    def test_several_pairings_and_unknown_genres(self):
+        fields = {'storyUrl': 'https://www.fanfiction.net/s/1/1/',
+                  'characters': ['[A', 'B] [C', 'D] E'],
+                  'genre': ['Hurt/Comfort', 'Romance/Made Up']}
+        _derive_fields(fields)
+        self.assertEqual(fields['characters'], ['A', 'B', 'C', 'D', 'E'])
+        self.assertEqual(fields['ships'], ['A/B', 'C/D'])
+        self.assertEqual(fields['genre'], ['Hurt-Comfort', 'Romance/Made Up'])
+
+    def test_other_sites_are_left_alone(self):
+        fields = {'storyUrl': 'https://archiveofourown.org/works/1',
+                  'characters': ['[A', 'B]'], 'genre': ['Hurt/Comfort']}
+        _derive_fields(fields)
+        self.assertEqual(fields['characters'], ['[A', 'B]'])
+        self.assertEqual(fields['genre'], ['Hurt/Comfort'])
 
 
 class FfnetViaFichubTest(unittest.TestCase):

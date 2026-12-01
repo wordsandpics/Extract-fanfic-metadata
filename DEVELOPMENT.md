@@ -50,6 +50,12 @@ follow the same two rules, and take the chapter count from Chapters/Total Chapte
 there is no Chapters line. An `m.fanfiction.net` link counts as site `fanfiction.net`; the
 link itself is kept as written.
 
+fanfiction.net writes pairings in square brackets (`[A, B] C`) and joins genres with a
+slash (`Hurt/Comfort/Romance`). As in FanFicFare, the brackets are dropped, each
+bracketed group is also kept as a ship (`A/B`), and the genres are split, with
+Hurt/Comfort spelled `Hurt-Comfort`. A genre line with any name outside
+fanfiction.net's own genre list is kept as found.
+
 ### ficdownloader
 
 ficdownloader EPUBs (OPF generator "Ebook-lib") list AO3 metadata on an "About"

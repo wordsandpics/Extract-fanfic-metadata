@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+- fanfiction.net stories: bracketed pairings such as `[A, B]` no longer leave stray
+  brackets in tags. The names become characters and the pair is kept as a ship (`A/B`).
+  Slash-joined genres such as `Hurt/Comfort/Romance` are split into separate genres,
+  spelled as FanFicFare spells them (`Hurt-Comfort`, `Romance`).
+
 ## [1.4.2] - 2026-11-26
 
 - New installs start with **Update standard Calibre metadata** on and **Save all extracted

@@ -188,7 +188,7 @@ def build_epub(case):
         docs[path]=titlepage(f,bold)
         if 'cover-before' in name:docs={'titlepage.xhtml':page('<p>Synthetic empty cover page.</p>'),**docs}
         meta=metadata(f,description=True)
-        if name=='fichub-ffnet-composite.epub':
+        if name in ('fichub-ffnet-composite.epub', 'fichub-ffnet-pairing.epub'):
             # Fichub combines labelled values in one paragraph.
             composite=' - '.join(k+': '+v for k,v in labels(f))+' - Reviews: 9 - Favs: 8 - Follows: 7'
             composite=composite.replace('Rating:','Rated:').replace('Completed','complete')

@@ -449,6 +449,33 @@
     }
   },
   {
+    "name": "fichub-ffnet-pairing.epub",
+    "kind": "intro",
+    "fields": {
+      "title": "Synthetic Fichub FF.net Pairing",
+      "author": [
+        "TestWriter31"
+      ],
+      "langcode": "en",
+      "description": "Synthetic fichub-ffnet-pairing summary paragraph one.\n\nSynthetic paragraph two ends here.",
+      "status": "Completed",
+      "datePublished": "2011-11-29T00:00:00",
+      "dateUpdated": "2011-12-18T00:00:00",
+      "numWords": 29321,
+      "numChapters": 11,
+      "rating": "Fiction M",
+      "language": "English",
+      "genre": [
+        "Hurt/Comfort/Romance"
+      ],
+      "characters": [
+        "[TestCharacter40",
+        "TestCharacter41] TestCharacter42"
+      ],
+      "storyUrl": "https://www.fanfiction.net/s/98000182/1/Synthetic-Pairing"
+    }
+  },
+  {
     "name": "ffnet-webtoepub-profile.epub",
     "kind": "ffnet",
     "fields": {

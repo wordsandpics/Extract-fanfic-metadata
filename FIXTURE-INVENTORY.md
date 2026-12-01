@@ -4,7 +4,7 @@ All public fixtures contain invented metadata and short placeholder text. Their 
 
 ## Layouts and variations
 
-`tests/build_fixtures.py` shares builders across formats; `tests/fixture_cases.json` declares the scenarios. There are 59 generated EPUB/TXT/HTML/ZIP examples plus one synthetic Saved Metadata HTML reference. Six additional synthetic PDFs are built by `tests/build_pdf_fixtures.py`. Named variations retain existing regression coverage for dates, missing URLs, multiple authors, collections, wrapped fields and source priorities.
+`tests/build_fixtures.py` shares builders across formats; `tests/fixture_cases.json` declares the scenarios. There are 60 generated EPUB/TXT/HTML/ZIP examples plus one synthetic Saved Metadata HTML reference. Six additional synthetic PDFs are built by `tests/build_pdf_fixtures.py`. Named variations retain existing regression coverage for dates, missing URLs, multiple authors, collections, wrapped fields and source priorities.
 
 | Fixture | Layout |
 |---|---|
@@ -16,6 +16,7 @@ All public fixtures contain invented metadata and short placeholder text. Their 
 | `titlepage-unknown-total-41.epub` | fff para |
 | `titlepage-unknown-total-16.epub` | fff para |
 | `fichub-ffnet-composite.epub` | intro |
+| `fichub-ffnet-pairing.epub` | intro |
 | `ffnet-webtoepub-profile.epub` | ffnet |
 | `fff-cover-before-title.epub` | fff bold |
 | `ao3-wayback-information.epub` | work |

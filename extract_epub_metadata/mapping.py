@@ -488,6 +488,50 @@ def extract_fields(epub_stream):
     return fields, source_tiers
 
 
+# fanfiction.net's genre list, spelled as FanFicFare spells it
+# (fanficfare/adapters/adapter_fanfictionnet.py, ffnetgenres).
+_FFNET_GENRES = {
+    'Adventure', 'Angst', 'Crime', 'Drama', 'Family', 'Fantasy', 'Friendship',
+    'General', 'Horror', 'Humor', 'Hurt-Comfort', 'Mystery', 'Parody', 'Poetry',
+    'Romance', 'Sci-Fi', 'Spiritual', 'Supernatural', 'Suspense', 'Tragedy', 'Western',
+}
+_FFNET_PAIRING_RE = re.compile(r'\[([^\]]*)\]')
+
+
+def _split_ffnet_genres(fields):
+    """fanfiction.net joins genres with '/', e.g. "Hurt/Comfort/Romance".
+    Split them like FanFicFare does (Hurt/Comfort becomes Hurt-Comfort);
+    a value with any unrecognised part is kept exactly as found."""
+    genres = fields.get('genre')
+    if not isinstance(genres, list):
+        return
+    result = []
+    for genre in genres:
+        parts = [p.strip() for p in str(genre).replace('Hurt/Comfort', 'Hurt-Comfort').split('/')]
+        if all(p in _FFNET_GENRES for p in parts):
+            result.extend(p for p in parts if p not in result)
+        elif genre not in result:
+            result.append(genre)
+    fields['genre'] = result
+
+
+def _split_ffnet_pairings(fields):
+    """fanfiction.net brackets pairings: "[A, B] C, D". Like FanFicFare,
+    keep every name as a character and each bracketed group as a ship "A/B"."""
+    characters = fields.get('characters')
+    if not isinstance(characters, list):
+        return
+    text = ', '.join(str(c) for c in characters)
+    if '[' not in text:
+        return
+    pairings = ['/'.join(n.strip() for n in group.split(',') if n.strip())
+                for group in _FFNET_PAIRING_RE.findall(text)]
+    names = [n.strip() for n in text.replace('[', ',').replace(']', ',').split(',')]
+    fields['characters'] = [n for i, n in enumerate(names) if n and n not in names[:i]]
+    if pairings and not fields.get('ships'):
+        fields['ships'] = [p for i, p in enumerate(pairings) if p and p not in pairings[:i]]
+
+
 def _derive_fields(fields):
     story_url = fields.get('storyUrl')
     # A Wayback Machine snapshot URL (every URL in a WebToEpub-from-
@@ -529,6 +573,10 @@ def _derive_fields(fields):
         m = re.fullmatch(r'\s*Fiction\s+(K\+?|T|MA?)\s*', rating)
         if m:
             fields['rating'] = m.group(1)
+
+    if site in _FFNET_SITES:
+        _split_ffnet_genres(fields)
+        _split_ffnet_pairings(fields)
 
     fields.setdefault('sectionUrl', story_url)
 
