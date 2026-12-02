@@ -83,7 +83,7 @@ For your first go:
 
    In this example the title, author, summary and language were already there, so they’re kept. The date, tags and story link will be added.
 
-4. Untick any book you want to leave alone.
+4. Untick any book you want to leave alone. A book that's already up to date can't be selected.
 5. Click **Write Selected**. A short message tells you how many books were updated.
 
 Nothing is changed until you click **Write Selected**. Afterwards, the new details are in your library:
@@ -124,7 +124,7 @@ This only works for books where a story link that FanFicFare supports was found.
 
 ## Something not working? {#help}
 
-**A field didn't change.** It probably already had something in it. The preview lists these. Tick **Overwrite** if you want it replaced.
+**A field didn't change.** Either it already had the same value (the preview says “Already up to date”), or it had something else in it and was kept. To replace it, tick **Overwrite existing standard metadata**, or for your own columns, tick **Overwrite** next to the column or **Overwrite all mapped columns**.
 
 **Some details are missing.** The plugin only uses what's inside the file, and leaves the rest blank. It never guesses.
 
