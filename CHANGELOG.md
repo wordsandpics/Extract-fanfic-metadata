@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.3] - 2026-12-02
 
 - **Overwrite all mapped columns:** a new setting under Update custom columns replaces
   values in every mapped column, whatever its own Overwrite tick says. The individual

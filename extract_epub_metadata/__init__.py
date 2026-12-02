@@ -1,6 +1,6 @@
 from calibre.customize import InterfaceActionBase
 
-__version__ = (1, 4, 2)
+__version__ = (1, 4, 3)
 
 
 class ExtractEpubMetadataBase(InterfaceActionBase):
