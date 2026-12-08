@@ -45,7 +45,7 @@ class BookResult:
                  saved_write=None, notes=None, identifier_requested=True,
                  custom_skipped=None, custom_fill_only=None, standard_unchanged=None,
                  custom_unchanged=None, saved_unchanged=False, saved_requested=True,
-                 standard_requested=True, custom_requested=True):
+                 standard_requested=True, custom_requested=True, tags_kept=None):
         self.book_id = book_id
         self.title = title
         self.fields = fields
@@ -67,6 +67,8 @@ class BookResult:
         self.saved_requested = saved_requested
         self.standard_requested = standard_requested
         self.custom_requested = custom_requested
+        # Not None: the pending tags are added to the book's own `tags_kept` tags.
+        self.tags_kept = tags_kept
         self.saved_write = bool(blob) if saved_write is None else saved_write
         self.notes = notes or []
         self.identifier_requested = identifier_requested
@@ -150,7 +152,14 @@ class BookResult:
         if self.standard_fields or self.standard_skipped or self.standard_unchanged:
             lines.append('')
             lines.append('=== Standard Calibre Fields ===')
-            lines.extend(_format_field_dict(self.standard_fields))
+            standard_lines = _format_field_dict(self.standard_fields)
+            if self.tags_kept is not None:
+                kept = ('keeping the %d already on the book, ' % self.tags_kept
+                        if self.tags_kept else '')
+                standard_lines = [
+                    '  tags: %sadding %s' % (kept, '; '.join(self.standard_fields['tags']))
+                    if line.startswith('  tags: ') else line for line in standard_lines]
+            lines.extend(standard_lines)
             if self.standard_skipped:
                 lines.append('Existing values kept; these fields will be skipped:')
                 lines.extend(_format_field_dict(self.standard_skipped))

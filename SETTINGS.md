@@ -31,6 +31,9 @@ Writes straight into Calibre's own fields:
   value are left alone. Blank published dates and Calibre's "Unknown" author are
   still filled in. When on, recovered values replace existing ones, and Tags are
   replaced as a whole.
+- **Tags: add, don't replace:** tags already on a book are never removed,
+  even with Overwrite on; only missing ones are added. Capitals don't make a new tag.
+  Wrong tags stay too: to replace them, turn this off and Overwrite on. Off by default.
 - **For anthologies, set Published to the earliest story's date:** anthologies have no
   publication date of their own. When on, Published is set to the earliest date among
   the anthology's stories, as FanFicFare does. Off by default.

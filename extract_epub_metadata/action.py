@@ -13,7 +13,7 @@ from calibre_plugins.extract_epub_metadata.config import (
     KEY_ADD_IDENTIFIER, KEY_ANTHOLOGY_FIELDS, KEY_ANTHOLOGY_PUBDATE, KEY_COLUMN_MAPPING,
     KEY_CUSTOM_OVERWRITE,
     KEY_CUSTOM_OVERWRITE_ALL,
-    KEY_DEST_COLUMN, KEY_MODE1_ENABLED, KEY_MODE2_ENABLED, KEY_MODE2_OVERWRITE,
+    KEY_ADD_TAGS, KEY_DEST_COLUMN, KEY_MODE1_ENABLED, KEY_MODE2_ENABLED, KEY_MODE2_OVERWRITE,
     KEY_MODE3_ENABLED, KEY_OVERWRITE, KEY_PREVIEW, KEY_SHOW_CONFIRMATION, get_prefs,
 )
 from calibre_plugins.extract_epub_metadata.dialogs import BookResult, PreviewDialog
@@ -141,7 +141,7 @@ class ExtractEpubMetadataAction(InterfaceAction):
                 existing_value = db.field_for(dest_column, book_id, default_value='') or None
             pending, skipped = plan_standard_fields(
                 db, book_id, compute_standard_fields(fields, prefs[KEY_ANTHOLOGY_PUBDATE]),
-                prefs[KEY_MODE2_OVERWRITE]
+                prefs[KEY_MODE2_OVERWRITE], prefs[KEY_ADD_TAGS]
             ) if mode2_on else ({}, {})
             custom_values, custom_skipped, custom_fill_only = plan_custom_columns(
                 db, book_id,
@@ -151,7 +151,10 @@ class ExtractEpubMetadataAction(InterfaceAction):
                 prefs[KEY_CUSTOM_OVERWRITE_ALL],
             ) if mode3_on else ({}, {}, set())
             # Values Calibre already holds are shown as up to date, not as writes.
-            pending, standard_unchanged = split_unchanged_standard(db, book_id, pending)
+            pending, standard_unchanged = split_unchanged_standard(db, book_id, pending, prefs[KEY_ADD_TAGS])
+            # How many tags stay put, when the ones listed are only being added.
+            tags_kept = (len(db.field_for('tags', book_id) or ())
+                         if prefs[KEY_ADD_TAGS] and 'tags' in pending else None)
             custom_values, custom_unchanged = split_unchanged_custom(db, book_id, custom_values)
             saved_unchanged = bool(blob and existing_value == blob)
             # A Wayback uri must not block adding the original work URL as url.
@@ -164,7 +167,7 @@ class ExtractEpubMetadataAction(InterfaceAction):
                 standard_fields=pending, standard_skipped=skipped, custom_column_values=custom_values,
                 custom_skipped=custom_skipped, custom_fill_only=custom_fill_only,
                 standard_unchanged=standard_unchanged, custom_unchanged=custom_unchanged,
-                saved_unchanged=saved_unchanged,
+                saved_unchanged=saved_unchanged, tags_kept=tags_kept,
                 saved_write=bool(blob and not saved_unchanged and (prefs[KEY_OVERWRITE] or not existing_value)),
                 identifier_requested=prefs[KEY_ADD_IDENTIFIER], saved_requested=mode1_on,
                 standard_requested=mode2_on, custom_requested=mode3_on,
@@ -194,7 +197,8 @@ class ExtractEpubMetadataAction(InterfaceAction):
                     for key, value in result.standard_fields.items():
                         stage = 'Standard field %s' % key
                         apply_standard_fields(db, result.book_id, {key: value},
-                                              prefs[KEY_MODE2_OVERWRITE], result.written_fields)
+                                              prefs[KEY_MODE2_OVERWRITE], result.written_fields,
+                                              add_tags=result.tags_kept is not None)
                 if mode3_on:
                     for key, value in result.custom_column_values.items():
                         stage = 'Custom column %s' % key

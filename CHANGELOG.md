@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+- **Tags: add, don't replace** is a new setting under Update standard Calibre metadata.
+  Tags already on a book are never removed, even with Overwrite ticked; only
+  missing ones are added, and the preview lists them. Other fields are not affected.
+  Off by default.
+
 ## [1.4.3] - 2026-12-02
 
 - **Overwrite all mapped columns:** a new setting under Update custom columns replaces

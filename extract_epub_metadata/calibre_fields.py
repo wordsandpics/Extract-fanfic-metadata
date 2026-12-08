@@ -134,13 +134,30 @@ STANDARD_FIELD_MAP = {
 }
 
 
-def plan_standard_fields(db, book_id, computed, overwrite):
+def missing_tags(current, new):
+    """The tags in `new` the book doesn't have yet. As in Calibre, capitals
+    and extra spaces don't make a different tag, and Calibre stores a comma
+    inside a tag as a semicolon."""
+    def key(tag):
+        return ' '.join(tag.split()).replace(',', ';').lower()
+    seen = {key(tag) for tag in current or ()}
+    missing = []
+    for tag in new:
+        if key(tag) not in seen:
+            seen.add(key(tag))
+            missing.append(tag)
+    return missing
+
+
+def plan_standard_fields(db, book_id, computed, overwrite, add_tags=False):
     pending, skipped = {}, {}
     for key, value in computed.items():
         target = STANDARD_FIELD_MAP.get(key)
         if target is None:
             continue
-        if not overwrite and standard_field_is_populated(target, db.field_for(target, book_id)):
+        # Adding tags removes nothing, so it doesn't wait for Overwrite.
+        if (not overwrite and not (add_tags and key == 'tags')
+                and standard_field_is_populated(target, db.field_for(target, book_id))):
             skipped[key] = value
         else:
             pending[key] = value
@@ -193,9 +210,10 @@ def _stored_standard_value(key, value):
     return value
 
 
-def split_unchanged_standard(db, book_id, pending):
+def split_unchanged_standard(db, book_id, pending, add_tags=False):
     """Move standard fields whose stored value already matches into a
-    separate dict, so the preview can say they are up to date."""
+    separate dict, so the preview can say they are up to date. With
+    `add_tags`, pending tags are cut down to the ones the book lacks."""
     changes, unchanged = {}, {}
     for key, value in pending.items():
         target = STANDARD_FIELD_MAP[key]
@@ -204,6 +222,13 @@ def split_unchanged_standard(db, book_id, pending):
             match = re.match(r'^(.*\S)\s*\[(\d+(?:\.\d+)?)\]$', value or '')
             same = bool(match and db.field_for('series', book_id) == match.group(1)
                         and db.field_for('series_index', book_id) == float(match.group(2)))
+        elif key == 'tags' and add_tags:
+            missing = missing_tags(db.field_for('tags', book_id), value)
+            if missing:
+                changes[key] = missing
+            else:
+                unchanged[key] = value
+            continue
         else:
             same = value_matches(db.field_for(target, book_id), _stored_standard_value(key, value))
         if same:
@@ -231,7 +256,7 @@ def write_field(db, book_id, field, value, written):
         written.append(field)
 
 
-def apply_standard_fields(db, book_id, computed, overwrite, written=None):
+def apply_standard_fields(db, book_id, computed, overwrite, written=None, add_tags=False):
     """
     Writes `computed` (compute_standard_fields()'s output) into the book's
     real Calibre fields via db.new_api.set_field(). Only touches a field
@@ -239,12 +264,24 @@ def apply_standard_fields(db, book_id, computed, overwrite, written=None):
     -- same overwrite-if-enabled pattern already used for the Saved
     Metadata column and identifiers in action.py. Returns the list of
     Calibre field names actually written, for the preview/summary.
+
+    With `add_tags`, tags are appended to the book's current ones (read now,
+    so later edits are kept), whatever `overwrite` says.
     """
     from calibre.library.comments import sanitize_comments_html
 
     written = [] if written is None else written
     for computed_key, calibre_field in STANDARD_FIELD_MAP.items():
         if computed_key not in computed:
+            continue
+        if computed_key == 'tags' and add_tags:
+            current = list(db.field_for('tags', book_id) or ())
+            missing = missing_tags(current, computed[computed_key])
+            # allow_case_change=False: a tag the library already spells another
+            # way keeps that spelling, here and on every other book.
+            if missing and book_id in db.set_field(
+                    'tags', {book_id: current + missing}, allow_case_change=False):
+                written.append('tags')
             continue
         if not overwrite and standard_field_is_populated(calibre_field, db.field_for(calibre_field, book_id)):
             continue

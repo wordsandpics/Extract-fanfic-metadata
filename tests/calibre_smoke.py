@@ -150,6 +150,49 @@ with plugin:
         assert get_prefs()['customOverwrite'] == {}
         plugin_prefs[STORE_NAME] = prefs
         print('PASS custom-column overwrite: filled column kept unless ticked; Overwrite all overrides the ticks')
+        # "Keep existing tags and add new ones": nothing is removed or respelled.
+        tagged = next(r for r in results if not r.fields.get('collectionType')
+                      and len(r.standard_fields.get('tags', [])) > 2).book_id
+        before_tags = api.field_for('tags', tagged)
+        shared = before_tags[0]
+        other = next(r.book_id for r in results if r.book_id != tagged)
+        other_tags = api.field_for('tags', other)
+        # This book has its own tags; another book spells one of the story's tags differently.
+        api.set_field('tags', {tagged: ['My favourite']})
+        api.set_field('tags', {other: [shared.upper()]})
+        plugin_prefs[STORE_NAME] = dict(prefs, addNewTags=True, mode2Overwrite=True)
+        adding = action._process_book(api, tagged, '#saved', get_prefs(), False, True, False, {}, columns)
+        line = next(l for l in adding.summary_lines() if l.startswith('  tags: '))
+        assert line.startswith('  tags: keeping the 1 already on the book, adding '), line
+        if os.environ.get('EXTRACT_METADATA_SCREENSHOTS'):
+            Path(os.environ['EXTRACT_METADATA_SCREENSHOTS']).mkdir(parents=True, exist_ok=True)
+            tags_preview = PreviewDialog(gui, [adding])
+            tags_preview.resize(900, 640)
+            tags_preview.show()
+            app.processEvents()
+            assert tags_preview.grab().save(str(Path(os.environ['EXTRACT_METADATA_SCREENSHOTS']) / 'preview-add-tags.png'))
+            tags_preview.close()
+        action._write_results(api, '#saved', [adding], False, True, False)
+        assert not adding.write_errors, adding.write_errors
+        after = api.field_for('tags', tagged)
+        assert 'My favourite' in after and len(after) == len(adding.standard_fields['tags']) + 1, after
+        assert api.field_for('tags', other) == (shared.upper(),), api.field_for('tags', other)
+        again_tags = action._process_book(api, tagged, '#saved', get_prefs(), False, True, False, {}, columns)
+        assert 'tags' in again_tags.standard_unchanged and 'tags' not in again_tags.standard_fields, again_tags.standard_fields.get('tags')
+        # A tag containing a comma is stored differently by Calibre; it must not be added forever.
+        from calibre_plugins.extract_epub_metadata.calibre_fields import apply_standard_fields, split_unchanged_standard
+        apply_standard_fields(api, tagged, {'tags': ['One, two']}, False, add_tags=True)
+        left, same = split_unchanged_standard(api, tagged, {'tags': ['One, two']}, True)
+        assert not left, (left, api.field_for('tags', tagged))
+        config_tags = ConfigWidget(action)
+        assert config_tags.add_tags.isChecked()
+        config_tags.add_tags.setChecked(False)
+        config_tags.save_settings()
+        assert get_prefs()['addNewTags'] is False
+        config_tags.close()
+        api.set_field('tags', {tagged: before_tags, other: other_tags})
+        plugin_prefs[STORE_NAME] = prefs
+        print('PASS add new tags: own tags kept, other books not respelled, second run up to date, setting loads and saves')
         expected = {'ao3-series-collection.epub': {'numWords': 11822, 'collectionStoryCount': 2}, 'ao3-information-thin-space.epub': {'numWords': 111536}, 'anthology-multiple-authors.epub': {'numWords': 93149, 'collectionChapterCount': 66}, 'ao3-split-coauthors.epub': {'author': ['TestWriter02', 'TestWriter03'], 'numWords': 17674}, 'ao3-anonymous-singular-tags.epub': {'author': ['Anonymous'], 'authorHTML': 'Anonymous'}}
         for path, r in zip(paths, results):
             for key, value in expected.get(path.name, {}).items():

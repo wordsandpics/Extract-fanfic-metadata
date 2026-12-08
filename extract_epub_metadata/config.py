@@ -29,6 +29,8 @@ KEY_OVERWRITE = 'overwrite'
 
 KEY_MODE2_ENABLED = 'mode2Enabled'
 KEY_MODE2_OVERWRITE = 'mode2Overwrite'
+# Standard Tags only: add the missing ones instead of keeping or replacing.
+KEY_ADD_TAGS = 'addNewTags'
 
 KEY_MODE3_ENABLED = 'mode3Enabled'
 KEY_COLUMN_MAPPING = 'columnMapping'
@@ -61,6 +63,7 @@ DEFAULT_STORE_VALUES = {
 
     KEY_MODE2_ENABLED: True,
     KEY_MODE2_OVERWRITE: False,
+    KEY_ADD_TAGS: False,
     KEY_ANTHOLOGY_PUBDATE: False,
 
     KEY_MODE3_ENABLED: False,
@@ -282,6 +285,13 @@ class ConfigWidget(QWidget):
             "Blank publication dates and Calibre's Unknown author are filled in.")
         self.mode2_overwrite.setChecked(prefs[KEY_MODE2_OVERWRITE])
 
+        self.add_tags = QCheckBox("Tags: add, don't replace", self)
+        self.add_tags.setToolTip(
+            "Tags already on a book are never removed, even with Overwrite "
+            "ticked; only missing ones are added. Wrong tags stay too: to "
+            "replace them, untick this and tick Overwrite.")
+        self.add_tags.setChecked(prefs[KEY_ADD_TAGS])
+
         self.anthology_pubdate = QCheckBox(
             'For anthologies, set Published to the earliest story\'s date', self)
         self.anthology_pubdate.setToolTip(
@@ -293,6 +303,7 @@ class ConfigWidget(QWidget):
         inner = QVBoxLayout()
         inner.addWidget(subtext)
         inner.addWidget(self.mode2_overwrite)
+        inner.addWidget(self.add_tags)
         inner.addWidget(self.anthology_pubdate)
         group.setLayout(inner)
         return group
@@ -361,6 +372,7 @@ class ConfigWidget(QWidget):
         prefs[KEY_OVERWRITE] = self.overwrite.isChecked()
         prefs[KEY_MODE2_ENABLED] = self.mode2_group.isChecked()
         prefs[KEY_MODE2_OVERWRITE] = self.mode2_overwrite.isChecked()
+        prefs[KEY_ADD_TAGS] = self.add_tags.isChecked()
         prefs[KEY_MODE3_ENABLED] = self.mode3_group.isChecked()
         prefs[KEY_COLUMN_MAPPING] = self.column_mapping
         prefs[KEY_ANTHOLOGY_FIELDS] = self.anthology_fields
