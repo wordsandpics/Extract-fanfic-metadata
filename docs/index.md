@@ -65,7 +65,7 @@ For your first go:
 
 <div class="callout note">
   <div class="callout-title">Your existing details are safe</div>
-  <p>Anything already filled in is kept, including the title. Only empty fields, and an author listed as “Unknown”, are filled. If you <em>want</em> to replace what's there, such as a title that is really a file name, tick <strong>Overwrite existing standard metadata</strong>.</p>
+  <p>Anything already filled in is kept, including the title. Only empty fields, and an author listed as “Unknown”, are filled. If you <em>want</em> to replace what's there, such as a title that is really a file name, tick <strong>Overwrite existing standard metadata</strong>. To add the story's tags and keep your own, tick <strong>Tags: add, don't replace</strong>.</p>
 </div>
 
 ## 3. Try it on a few books {#first-run}
