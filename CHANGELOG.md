@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.4] - 2026-12-10
 
 - **Tags: add, don't replace** is a new setting under Update standard Calibre metadata.
   Tags already on a book are never removed, even with Overwrite ticked; only
